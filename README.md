@@ -233,7 +233,7 @@ Every call is logged to `data/call_results.csv`:
 ## 👨‍💻 Author
 
 **Naman Mishra**
-B.Tech Artificial Intelligence | Parul University
+B.Tech Artificial Intelligence | VPKBIET 
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?style=flat&logo=linkedin)](https://linkedin.com/in/naman-mishra)
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-black?style=flat&logo=github)](https://github.com/your-username)

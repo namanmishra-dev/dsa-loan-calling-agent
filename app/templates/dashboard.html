@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Loan Calling Agent - Dashboard</title>
+    <!-- Fonts & Icons -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #0b0c16;
+            --panel-bg: rgba(22, 24, 47, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: rgba(99, 102, 241, 0.15);
+            --accent-hot: #f43f5e;
+            --accent-hot-light: rgba(244, 63, 94, 0.15);
+            --success: #10b981;
+            --success-light: rgba(16, 185, 129, 0.1);
+            --warning: #f59e0b;
+            --warning-light: rgba(245, 158, 11, 0.1);
+            --danger: #ef4444;
+            --danger-light: rgba(239, 68, 68, 0.1);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(at 10% 20%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(244, 63, 94, 0.08) 0px, transparent 50%);
+        }
+
+        /* Layout & Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 12, 22, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a5b4fc, var(--primary), var(--accent-hot));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo i {
+            -webkit-text-fill-color: initial;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary-light);
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .status-dot.running {
+            background-color: var(--warning);
+            box-shadow: 0 0 8px var(--warning);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.9);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: scale(1.15);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0.9);
+                opacity: 0.6;
+            }
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            padding: 2rem 2.5rem;
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Left Side Navigation & Control */
+        .sidebar {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .nav-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.25rem;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .nav-title {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            padding-left: 0.25rem;
+            font-weight: 600;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .nav-item button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item button:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+        }
+
+        .nav-item.active button {
+            background: var(--primary-light);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+        }
+
+        /* Campaign Dial Control Panel */
+        .campaign-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .campaign-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .campaign-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .campaign-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            font-family: var(--font-body);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(99, 102, 241, 0.4);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .progress-container {
+            margin-top: 0.75rem;
+            display: none;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.35rem;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--primary), var(--accent-hot));
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .console-logs {
+            background: #05060b;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.75rem;
+            height: 140px;
+            overflow-y: auto;
+            color: #84cc16;
+            margin-top: 0.75rem;
+            white-space: pre-wrap;
+            line-height: 1.4;
+        }
+
+        /* Right Side Content Areas */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-width: 0;
+            /* Prevents overflow inside flexbox */
+        }
+
+        /* Top Summary Statistics */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.25rem;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--glass-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            opacity: 0.3;
+        }
+
+        .stat-card.hot::after {
+            background: var(--accent-hot);
+            opacity: 0.5;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .stat-card.hot .stat-icon {
+            background: var(--accent-hot-light);
+            color: var(--accent-hot);
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* View Content Switcher */
+        .tab-content {
+            display: none;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--glass-shadow);
+            flex: 1;
+            flex-direction: column;
+            min-height: 500px;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Spreadsheet Lead Manager Tab */
+        .grid-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .grid-container {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: auto;
+            flex: 1;
+            max-height: 550px;
+            background: rgba(10, 11, 20, 0.5);
+            position: relative;
+        }
+
+        .contacts-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .contacts-table th {
+            background: rgba(20, 22, 42, 0.9);
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-color);
+            font-family: var(--font-display);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .contacts-table td {
+            padding: 0.65rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            background: rgba(20, 22, 42, 0.2);
+            color: var(--text-main);
+        }
+
+        .contacts-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .editable-cell {
+            cursor: pointer;
+            position: relative;
+            outline: none;
+        }
+
+        .editable-cell:focus {
+            background: rgba(99, 102, 241, 0.1) !important;
+            box-shadow: inset 0 0 0 2px var(--primary);
+        }
+
+        .row-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .row-action-btn:hover {
+            color: var(--danger);
+            background: var(--danger-light);
+        }
+
+        /* Split layout for import options */
+        .manager-top-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .manager-top-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .quick-add-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .quick-add-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .quick-add-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* Drag and Drop Upload Panel */
+        .upload-zone {
+            border: 2px dashed rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            background: rgba(99, 102, 241, 0.02);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragging {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.06);
+        }
+
+        .upload-zone i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .upload-zone p {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .upload-zone span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .upload-zone input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Hot Leads & Call logs list styles */
+        .hot-lead-card {
+            background: rgba(244, 63, 94, 0.05);
+            border: 1px dashed rgba(244, 63, 94, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(10px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .hot-lead-badge {
+            background: var(--accent-hot-light);
+            color: var(--accent-hot);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .hot-lead-badge i {
+            animation: flicker 1s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .hot-lead-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hot-lead-name {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .hot-lead-phone {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .hot-lead-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 0.35rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+        }
+
+        .badge-success {
+            background: var(--success-light);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-warning {
+            background: var(--warning-light);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .badge-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .badge-muted {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border-color: var(--border-color);
+        }
+
+        /* Config Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .input-control {
+            background: rgba(10, 11, 20, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-control:focus {
+            border-color: var(--primary);
+        }
+
+        select.input-control {
+            cursor: pointer;
+        }
+
+        /* Code/YAML editor */
+        .code-editor-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        .code-textarea {
+            width: 100%;
+            height: 380px;
+            background: #06070e;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            color: #d1d5db;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+        }
+
+        .code-textarea:focus {
+            border-color: var(--primary);
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 999;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-phone-volume"></i> QuickLoan Outbound Call Agent
+        </div>
+        <div class="system-status">
+            <div class="status-badge">
+                <div id="status-dot" class="status-dot"></div>
+                <span id="status-text">Idle</span>
+            </div>
+            <button class="btn btn-secondary" onclick="exportResults()"><i class="fa-regular fa-file-excel"></i> Export
+                Logs</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <!-- LEFT SIDEBAR -->
+        <div class="sidebar">
+            <!-- Navigation -->
+            <div class="nav-card">
+                <h3 class="nav-title">Menu</h3>
+                <ul class="nav-list">
+                    <li class="nav-item active" id="nav-dashboard">
+                        <button onclick="switchTab('dashboard')"><i class="fa-solid fa-chart-line"></i>
+                            Dashboard</button>
+                    </li>
+                    <li class="nav-item" id="nav-contacts">
+                        <button onclick="switchTab('contacts')"><i class="fa-solid fa-table-list"></i> Lead
+                            Manager</button>
+                    </li>
+                    <li class="nav-item" id="nav-products">
+                        <button onclick="switchTab('products')"><i class="fa-solid fa-hand-holding-dollar"></i> Products
+                            Config</button>
+                    </li>
+                    <li class="nav-item" id="nav-settings">
+                        <button onclick="switchTab('settings')"><i class="fa-solid fa-sliders"></i> System
+                            Settings</button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Campaign Manager Controller Card -->
+            <div class="nav-card campaign-panel">
+                <div class="campaign-header">
+                    <h3 class="campaign-title"><i class="fa-solid fa-bullhorn"></i> Outbound Control</h3>
+                </div>
+                <div class="campaign-controls">
+                    <button class="btn btn-primary" id="start-btn" onclick="startCampaign()"><i
+                            class="fa-solid fa-play"></i> Start</button>
+                    <button class="btn btn-danger" id="stop-btn" onclick="stopCampaign()" disabled><i
+                            class="fa-solid fa-stop"></i> Stop</button>
+                </div>
+                <div class="progress-container" id="campaign-progress">
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progress-nums">0/0</span>
+                        <span id="progress-pct">0%</span>
+                    </div>
+                </div>
+                <div class="console-logs" id="console-logs">Campaign Logs appear here...</div>
+            </div>
+        </div>
+
+        <!-- RIGHT CONTENT AREA -->
+        <div class="content-area">
+            <!-- Top Stats cards -->
+            <div class="summary-cards">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-phone"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-total-calls">0</span>
+                        <span class="stat-label">Total Outbound Dials</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-phone-slash"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-connected">0</span>
+                        <span class="stat-label">Completed Calls</span>
+                    </div>
+                </div>
+                <div class="stat-card hot">
+                    <div class="stat-icon"><i class="fa-solid fa-fire"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-hot">0</span>
+                        <span class="stat-label">🔥 Hot Leads Ready</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-paper-plane"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-messages">0</span>
+                        <span class="stat-label">WhatsApp Dispatched</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: Dashboard (Hot Leads & Call History) -->
+            <div class="tab-content active" id="tab-dashboard">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa-solid fa-fire" style="color: var(--accent-hot);"></i>
+                        Qualified Hot Leads</h2>
+                </div>
+
+                <div id="hot-leads-container">
+                    <!-- Dynamic hot leads -->
+                    <div class="empty-state">
+                        <i class="fa-regular fa-bell-slash"></i>
+                        <p>No qualified hot leads found yet. Start the campaign to call contacts!</p>
+                    </div>
+                </div>
+
+                <div class="section-header" style="margin-top: 2rem;">
+                    <h2 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Call Outcomes History</h2>
+                </div>
+                <div class="grid-container">
+                    <table class="contacts-table" id="call-logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Call Status</th>
+                                <th>Interest Level</th>
+                                <th>WhatsApp Checklist</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="call-logs-body">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: Lead Manager (Spreadsheet Grid) -->
+            <div class="tab-content" id="tab-contacts">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa-solid fa-user-group"></i> Spreadsheet Lead Manager</h2>
+                </div>
+
+                <div class="manager-top-row">
+                    <!-- Upload Drop Zone -->
+                    <div class="upload-zone" id="drop-zone" style="margin-bottom: 0;">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>Drag & Drop your Excel (.xlsx) or CSV file here to upload contacts</p>
+                        <span>Or click to browse files on your computer</span>
+                        <input type="file" id="file-uploader" accept=".xlsx, .xls, .csv" onchange="uploadFile(this)">
+                    </div>
+
+                    <!-- Quick Manual Add Form -->
+                    <div class="quick-add-card">
+                        <h3 class="quick-add-title"><i class="fa-solid fa-user-plus" style="color: var(--primary)"></i>
+                            Quick Manual Add</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                            Directly add a single lead with their contact number to the call campaign list.
+                        </p>
+                        <form id="quick-add-form" onsubmit="handleQuickAdd(event)" class="quick-add-form">
+                            <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                <label for="quick_name" style="font-size: 0.8rem;">Lead Name</label>
+                                <input type="text" id="quick_name" class="input-control" required
+                                    placeholder="e.g. Rahul Sharma">
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                                <label for="quick_phone" style="font-size: 0.8rem;">Phone / Contact Number</label>
+                                <input type="text" id="quick_phone" class="input-control" required
+                                    placeholder="e.g. 9876543210">
+                            </div>
+                            <button type="submit" class="btn btn-primary"
+                                style="margin-top: 0.5rem; justify-content: center;"><i class="fa-solid fa-plus"></i>
+                                Add Lead to Grid</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="grid-toolbar">
+                    <div class="toolbar-group">
+                        <button class="btn btn-secondary" onclick="addNewGridRow()"><i class="fa-solid fa-plus"></i>
+                            Insert Row</button>
+                        <button class="btn btn-danger" onclick="clearAllContacts()"><i
+                                class="fa-solid fa-trash-can"></i> Clear All</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <span id="grid-status" style="font-size: 0.85rem; color: var(--text-muted);">Double-click cells
+                            to edit.</span>
+                        <button class="btn btn-primary" onclick="saveGridChanges()"><i
+                                class="fa-solid fa-floppy-disk"></i> Save Grid Changes</button>
+                    </div>
+                </div>
+
+                <div class="grid-container">
+                    <table class="contacts-table" id="contacts-grid-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">#</th>
+                                <th>Customer Name</th>
+                                <th>Mobile Number / Phone</th>
+                                <th style="width: 80px; text-align: center;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contacts-grid-body">
+                            <!-- Dynamic Spreadsheet Grid -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: Products Config -->
+            <div class="tab-content" id="tab-products">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa-solid fa-file-code"></i> YAML Loan Products Configurations
+                    </h2>
+                </div>
+                <div class="code-editor-container">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                        Edit interest rates, loan types, and documents checklists. This configurations is read
+                        dynamically during outbound calls.
+                    </p>
+                    <textarea class="code-textarea" id="products-yaml-textarea" spellcheck="false"></textarea>
+                    <div style="text-align: right;">
+                        <button class="btn btn-primary" onclick="saveProductsConfig()"><i
+                                class="fa-solid fa-floppy-disk"></i> Save Configurations</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: System Settings -->
+            <div class="tab-content" id="tab-settings">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa-solid fa-gear"></i> System Settings & Credentials</h2>
+                </div>
+                <form id="settings-form" onsubmit="saveSettings(event)"
+                    style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="twilio_account_sid">Twilio Account SID</label>
+                            <input type="text" id="twilio_account_sid" class="input-control" required
+                                placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxx">
+                        </div>
+                        <div class="form-group">
+                            <label for="twilio_auth_token">Twilio Auth Token</label>
+                            <input type="password" id="twilio_auth_token" class="input-control" required
+                                placeholder="Auth Token">
+                        </div>
+                        <div class="form-group">
+                            <label for="twilio_phone_number">Twilio Phone Number (Outgoing Calls & SMS)</label>
+                            <input type="text" id="twilio_phone_number" class="input-control" required
+                                placeholder="+1234567890">
+                        </div>
+                        <div class="form-group">
+                            <label for="public_base_url">Public Base URL (HTTPS Webhook Base)</label>
+                            <input type="url" id="public_base_url" class="input-control" required
+                                placeholder="https://abc1234.ngrok-free.app">
+                        </div>
+                        <div class="form-group">
+                            <label for="agent_name">Voice Agent Name (Spoken on calls)</label>
+                            <input type="text" id="agent_name" class="input-control" required placeholder="Priya">
+                        </div>
+                        <div class="form-group">
+                            <label for="company_name">Company / Organization Name</label>
+                            <input type="text" id="company_name" class="input-control" required
+                                placeholder="QuickLoan DSA">
+                        </div>
+                        <div class="form-group">
+                            <label for="message_channel">Checklist Messaging Channel</label>
+                            <select id="message_channel" class="input-control">
+                                <option value="sms">SMS</option>
+                                <option value="whatsapp">WhatsApp</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="twilio_whatsapp_from">Twilio WhatsApp Sender Number</label>
+                            <input type="text" id="twilio_whatsapp_from" class="input-control"
+                                placeholder="whatsapp:+14155238886">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin_notification_phone">Admin Notification Phone (Alerts Destination)</label>
+                            <input type="text" id="admin_notification_phone" class="input-control"
+                                placeholder="+919999999999 (SMS) or whatsapp:+919999999999">
+                        </div>
+                        <div class="form-group">
+                            <label for="call_delay_seconds">Delay Between Outbound Calls (Seconds)</label>
+                            <input type="number" id="call_delay_seconds" class="input-control" required min="1"
+                                max="300" placeholder="30">
+                        </div>
+                        <div class="form-group">
+                            <label for="elevenlabs_api_key">ElevenLabs API Key (Optional)</label>
+                            <input type="password" id="elevenlabs_api_key" class="input-control"
+                                placeholder="API Key for human voice">
+                        </div>
+                        <div class="form-group">
+                            <label for="elevenlabs_voice_id">ElevenLabs Voice ID</label>
+                            <input type="text" id="elevenlabs_voice_id" class="input-control"
+                                placeholder="cgSgspJ2msm6clMCxTme">
+                        </div>
+                    </div>
+                    <div style="text-align: right; border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save
+                            System Credentials</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST ALERT -->
+    <div class="toast" id="toast-alert">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-message">Action completed successfully.</span>
+    </div>
+
+    <!-- MAIN DASHBOARD JS LOGIC -->
+    <script>
+        let currentTab = 'dashboard';
+        let contactsList = [];
+        let pollingInterval = null;
+        // ETag-style guard: track the last seen results JSON to avoid full DOM rebuild on every poll
+        let _lastResultsJSON = null;
+
+        // Pre-built constant sets — created once, not inside loops
+        const FAILED_STATUSES = new Set(['failed', 'canceled']);
+        const SKIP_INTEREST_LEVELS = new Set(['ready_to_apply', 'not_interested', 'heard_rates_declined']);
+
+        // Init dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchStats();
+            fetchResults();
+            fetchContacts();
+            fetchProducts();
+            fetchSettings();
+
+            // Poll campaign status and results every 3 seconds
+            pollingInterval = setInterval(() => {
+                pollCampaignStatus();
+                fetchStats();
+                fetchResults();
+            }, 3000);
+
+            // Drag and drop events for file uploading
+            const dropZone = document.getElementById('drop-zone');
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, e => {
+                    e.preventDefault();
+                    dropZone.classList.add('dragging');
+                }, false);
+            });
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, e => {
+                    e.preventDefault();
+                    dropZone.classList.remove('dragging');
+                }, false);
+            });
+        });
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast-alert');
+            const messageEl = document.getElementById('toast-message');
+
+            toast.className = isError ? 'toast show error' : 'toast show';
+            toast.querySelector('i').className = isError ? 'fa-solid fa-circle-xmark' : 'fa-solid fa-circle-check';
+            messageEl.textContent = message;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        function switchTab(tabId) {
+            // Remove active class
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            // Add active class
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+            currentTab = tabId;
+
+            if (tabId === 'contacts') {
+                fetchContacts();
+            } else if (tabId === 'dashboard') {
+                fetchResults();
+            }
+        }
+
+        // --- DASHBOARD AND STATS FETCHING ---
+
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/summary');
+                const data = await res.json();
+
+                document.getElementById('stat-total-calls').textContent = data.total_calls_logged || 0;
+                document.getElementById('stat-connected').textContent = data.completed || 0;
+                document.getElementById('stat-hot').textContent = data.ready_to_apply || 0;
+                document.getElementById('stat-messages').textContent = data.document_sms_sent || 0;
+            } catch (err) {
+                console.error("Failed to load stats", err);
+            }
+        }
+
+        async function fetchResults() {
+            try {
+                const res = await fetch('/api/results');
+                const logs = await res.json();
+
+                // Skip full DOM rebuild if data hasn't changed
+                const json = JSON.stringify(logs);
+                if (json === _lastResultsJSON) return;
+                _lastResultsJSON = json;
+
+                const body = document.getElementById('call-logs-body');
+                body.innerHTML = '';
+
+                if (logs.length === 0) {
+                    body.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No call records found. Run a campaign to call leads.</td></tr>`;
+                    document.getElementById('hot-leads-container').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fa-regular fa-bell-slash"></i>
+                            <p>No qualified hot leads found yet. Start the campaign to call contacts!</p>
+                        </div>`;
+                    return;
+                }
+
+                // Render Logs Table
+                // Show newest logs first
+                logs.reverse().forEach(row => {
+                    const tr = document.createElement('tr');
+
+                    let statusBadge = `<span class="badge badge-muted">${row.status}</span>`;
+                    if (row.status === 'completed') statusBadge = `<span class="badge badge-success">Completed</span>`;
+                    else if (row.status === 'busy') statusBadge = `<span class="badge badge-warning">Busy</span>`;
+                    else if (row.status === 'no-answer') statusBadge = `<span class="badge badge-warning">No Answer</span>`;
+                    else if (FAILED_STATUSES.has(row.status)) statusBadge = `<span class="badge badge-danger">Failed</span>`;
+
+                    let interestBadge = `<span class="badge badge-muted">-</span>`;
+                    if (row.interest_level === 'ready_to_apply') interestBadge = `<span class="badge badge-success" style="background: rgba(16, 185, 129, 0.15)">🔥 Ready to Apply</span>`;
+                    else if (row.interest_level === 'not_interested') interestBadge = `<span class="badge badge-danger" style="background: rgba(239, 68, 68, 0.1)">Not Interested</span>`;
+                    else if (row.interest_level === 'heard_rates_declined') interestBadge = `<span class="badge badge-warning" style="background: rgba(245, 158, 11, 0.1)">Declined After Rates</span>`;
+                    else if (row.interest_level === 'hung_up_mid_call') interestBadge = `<span class="badge badge-muted">Hung Up Mid-Call</span>`;
+
+                    const smsStatus = row.document_sms_sent === 'True'
+                        ? `<span class="badge badge-success"><i class="fa-solid fa-check"></i> Sent</span>`
+                        : (row.interest_level === 'ready_to_apply'
+                            ? `<span class="badge badge-danger"><i class="fa-solid fa-xmark"></i> Failed</span>`
+                            : `<span class="badge badge-muted">N/A</span>`);
+
+                    const localTime = new Date(row.timestamp).toLocaleString();
+
+                    tr.innerHTML = `
+                        <td style="white-space: nowrap;">${localTime}</td>
+                        <td><strong>${row.contact_name || 'N/A'}</strong></td>
+                        <td>${row.phone}</td>
+                        <td>${statusBadge}</td>
+                        <td>${interestBadge}</td>
+                        <td>${smsStatus}</td>
+                        <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${row.notes || ''}">${row.notes || ''}</td>
+                    `;
+                    body.appendChild(tr);
+                });
+
+                // Render Hot Leads Section
+                const hotLeads = logs.filter(r => r.interest_level === 'ready_to_apply');
+                const hotContainer = document.getElementById('hot-leads-container');
+                hotContainer.innerHTML = '';
+
+                if (hotLeads.length === 0) {
+                    hotContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fa-regular fa-bell-slash"></i>
+                            <p>No qualified hot leads found yet. Start the campaign to call contacts!</p>
+                        </div>`;
+                } else {
+                    hotLeads.forEach(lead => {
+                        const div = document.createElement('div');
+                        div.className = 'hot-lead-card';
+
+                        const alertTime = new Date(lead.timestamp).toLocaleTimeString();
+                        div.innerHTML = `
+                            <div class="hot-lead-details">
+                                <div class="hot-lead-badge"><i class="fa-solid fa-fire"></i> Ready to Apply</div>
+                                <span class="hot-lead-name">${lead.contact_name || 'Walk-in / Keyboard Lead'}</span>
+                                <span class="hot-lead-phone"><i class="fa-solid fa-phone"></i> ${lead.phone} | <i class="fa-brands fa-whatsapp" style="color: var(--success)"></i> ${(lead.notes || '').split('sms_to=')[1]?.split(';')[0] || lead.phone}</span>
+                            </div>
+                            <div>
+                                <span class="hot-lead-time"><i class="fa-regular fa-clock"></i> Connected at ${alertTime}</span>
+                            </div>
+                        `;
+                        hotContainer.appendChild(div);
+                    });
+                }
+
+            } catch (err) {
+                console.error("Failed to fetch logs", err);
+            }
+        }
+
+        // --- SPREADSHEET GRID LEAD MANAGER ---
+
+        async function fetchContacts() {
+            try {
+                const res = await fetch('/api/contacts');
+                contactsList = await res.json();
+                renderContactsGrid();
+            } catch (err) {
+                console.error("Failed to load contacts", err);
+            }
+        }
+
+        function renderContactsGrid() {
+            const body = document.getElementById('contacts-grid-body');
+            body.innerHTML = '';
+
+            if (contactsList.length === 0) {
+                body.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 3rem;">No contacts loaded. Upload an Excel/CSV file or insert a row below.</td></tr>`;
+                return;
+            }
+
+            contactsList.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="color: var(--text-muted); font-weight: 600;">${index + 1}</td>
+                    <td contenteditable="true" class="editable-cell" onblur="updateCell(${index}, 'name', this.textContent)">${row.name || ''}</td>
+                    <td contenteditable="true" class="editable-cell" onblur="updateCell(${index}, 'phone', this.textContent)">${row.phone || ''}</td>
+                    <td style="text-align: center;">
+                        <button class="row-action-btn" onclick="deleteGridRow(${index})" title="Delete lead"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function updateCell(idx, field, value) {
+            contactsList[idx][field] = value.trim();
+        }
+
+        function addNewGridRow() {
+            contactsList.push({ name: 'New Client', phone: '' });
+            renderContactsGrid();
+
+            // Focus on the newly inserted cell
+            setTimeout(() => {
+                const rows = document.getElementById('contacts-grid-body').querySelectorAll('tr');
+                const lastRow = rows[rows.length - 1];
+                if (lastRow) {
+                    lastRow.querySelectorAll('td')[1].focus();
+                }
+            }, 50);
+        }
+
+        async function handleQuickAdd(event) {
+            event.preventDefault();
+            const nameEl = document.getElementById('quick_name');
+            const phoneEl = document.getElementById('quick_phone');
+            const name = nameEl.value.trim();
+            const phone = phoneEl.value.trim();
+
+            if (!name || !phone) {
+                showToast("Please fill in both name and phone number.", true);
+                return;
+            }
+
+            contactsList.push({ name, phone });
+
+            try {
+                const payload = contactsList.filter(c => c.name.trim() || c.phone.trim());
+                const res = await fetch('/api/contacts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showToast(`Successfully added "${name}" to contacts list.`);
+                    nameEl.value = '';
+                    phoneEl.value = '';
+                    fetchContacts();
+                } else {
+                    showToast("Failed to save contact.", true);
+                }
+            } catch (err) {
+                showToast("Network error saving new lead.", true);
+            }
+        }
+
+        function deleteGridRow(idx) {
+            contactsList.splice(idx, 1);
+            renderContactsGrid();
+        }
+
+        async function clearAllContacts() {
+            if (confirm("Are you sure you want to clear all leads? This cannot be undone.")) {
+                try {
+                    const res = await fetch('/api/contacts/clear', { method: 'POST' });
+                    const data = await res.json();
+                    if (data.status === 'success') {
+                        contactsList = [];
+                        renderContactsGrid();
+                        showToast("All contacts cleared successfully.");
+                    }
+                } catch (e) {
+                    showToast("Failed to clear contacts.", true);
+                }
+            }
+        }
+
+        async function saveGridChanges() {
+            try {
+                // Filter out empty rows
+                const payload = contactsList.filter(c => (c.name || '').trim() || (c.phone || '').trim());
+
+                const res = await fetch('/api/contacts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showToast(`Successfully saved ${data.count} contacts to spreadsheet.`);
+                    fetchContacts();
+                }
+            } catch (err) {
+                showToast("Failed to save changes.", true);
+            }
+        }
+
+        async function uploadFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            showToast("Processing file upload...");
+
+            try {
+                const res = await fetch('/api/contacts/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showToast(`Excel/CSV file imported successfully. Loaded ${data.count} contacts.`);
+                    fetchContacts();
+                } else {
+                    showToast(`Error: ${data.message}`, true);
+                }
+            } catch (e) {
+                showToast("File upload failed.", true);
+            }
+
+            // Reset input value to allow uploading same file again
+            input.value = '';
+        }
+
+        // --- PRODUCTS CONFIGURATION YAML ---
+
+        async function fetchProducts() {
+            try {
+                const res = await fetch('/api/products');
+                const data = await res.json();
+                document.getElementById('products-yaml-textarea').value = data.raw || '';
+            } catch (err) {
+                console.error("Failed to load products", err);
+            }
+        }
+
+        async function saveProductsConfig() {
+            const rawYaml = document.getElementById('products-yaml-textarea').value;
+            try {
+                const res = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ raw: rawYaml })
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showToast("Interest rates products YAML updated successfully.");
+                } else {
+                    showToast(data.message, true);
+                }
+            } catch (err) {
+                showToast("Failed to save products configuration.", true);
+            }
+        }
+
+        // --- SYSTEM SETTINGS CONFIG ---
+
+        async function fetchSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+
+                // Populate forms
+                for (const key in data) {
+                    const el = document.getElementById(key);
+                    if (el) el.value = data[key];
+                }
+            } catch (err) {
+                console.error("Failed to load settings", err);
+            }
+        }
+
+        async function saveSettings(event) {
+            event.preventDefault();
+            const fields = [
+                'twilio_account_sid', 'twilio_auth_token', 'twilio_phone_number',
+                'public_base_url', 'agent_name', 'company_name', 'call_delay_seconds',
+                'message_channel', 'twilio_whatsapp_from', 'elevenlabs_api_key',
+                'elevenlabs_voice_id', 'admin_notification_phone'
+            ];
+
+            const payload = {};
+            fields.forEach(f => {
+                const el = document.getElementById(f);
+                if (el) payload[f] = el.value.trim();
+            });
+
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showToast("System settings credentials updated successfully. Reloading credentials...");
+                    fetchSettings();
+                }
+            } catch (e) {
+                showToast("Failed to save settings.", true);
+            }
+        }
+
+        // --- CAMPAIGN OUTBOUND DIALING ---
+
+        async function startCampaign() {
+            try {
+                const res = await fetch('/api/campaign/start', { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'started') {
+                    showToast("Outbound calling campaign initiated!");
+                    pollCampaignStatus();
+                } else {
+                    showToast("Campaign is already running.", true);
+                }
+            } catch (e) {
+                showToast("Failed to start campaign.", true);
+            }
+        }
+
+        async function stopCampaign() {
+            try {
+                const res = await fetch('/api/campaign/stop', { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'stopped') {
+                    showToast("Outbound campaign stopped by user.");
+                    pollCampaignStatus();
+                }
+            } catch (e) {
+                showToast("Failed to stop campaign.", true);
+            }
+        }
+
+        async function pollCampaignStatus() {
+            try {
+                const res = await fetch('/api/campaign/status');
+                const data = await res.json();
+
+                const dot = document.getElementById('status-dot');
+                const txt = document.getElementById('status-text');
+                const startBtn = document.getElementById('start-btn');
+                const stopBtn = document.getElementById('stop-btn');
+                const progressDiv = document.getElementById('campaign-progress');
+                const logsDiv = document.getElementById('console-logs');
+
+                if (data.is_running) {
+                    dot.className = 'status-dot running';
+                    txt.textContent = 'Calling Campaign Active';
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+
+                    // Show progress bar
+                    progressDiv.style.display = 'block';
+                    const fill = document.getElementById('progress-fill');
+                    const numText = document.getElementById('progress-nums');
+                    const pctText = document.getElementById('progress-pct');
+
+                    const pct = data.total_contacts > 0 ? Math.round((data.current_index / data.total_contacts) * 100) : 0;
+                    fill.style.width = `${pct}%`;
+                    numText.textContent = `${data.current_index}/${data.total_contacts}`;
+                    pctText.textContent = `${pct}%`;
+                } else {
+                    dot.className = 'status-dot';
+                    txt.textContent = 'Idle';
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    progressDiv.style.display = 'none';
+                }
+
+                // Render Logs console
+                if (data.logs && data.logs.length > 0) {
+                    const scrollAtBottom = logsDiv.scrollHeight - logsDiv.clientHeight <= logsDiv.scrollTop + 5;
+                    logsDiv.textContent = data.logs.join('\n');
+
+                    // Auto scroll logs to bottom
+                    if (scrollAtBottom || !data.is_running) {
+                        logsDiv.scrollTop = logsDiv.scrollHeight;
+                    }
+                } else {
+                    logsDiv.textContent = "Console is clear. Press Start to initiate dialing.";
+                }
+
+            } catch (err) {
+                console.error("Failed to poll campaign status", err);
+            }
+        }
+
+        function exportResults() {
+            window.location.href = '/api/results/export';
+        }
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/contacts.csv
+data/call_results.csv
+*.log
+.DS_Store
+application_default_credentials.json

@@ -1,0 +1,27 @@
+# Edit interest rates and loan types here — the agent reads these on every call.
+company_pitch: |
+  We partner with leading banks and NBFCs to offer personal, home, and business loans
+  with quick approval and minimal paperwork.
+
+products:
+  - name: Personal Loan
+    interest_rate: "10.49% – 14.99% per annum"
+    tenure: "12 to 60 months"
+    max_amount: "Up to ₹25 lakh"
+  - name: Home Loan
+    interest_rate: "8.35% – 9.25% per annum"
+    tenure: "Up to 30 years"
+    max_amount: "Up to ₹5 crore"
+  - name: Business Loan
+    interest_rate: "11.99% – 16.49% per annum"
+    tenure: "12 to 84 months"
+    max_amount: "Up to ₹50 lakh"
+
+documents_required:
+  - Aadhaar card (front & back)
+  - PAN card
+  - Last 3 months salary slips (salaried) OR ITR (self-employed)
+  - Last 6 months bank statements
+  - Recent passport-size photograph
+  - Address proof (utility bill / rent agreement)
+
